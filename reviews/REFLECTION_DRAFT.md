@@ -1,0 +1,14 @@
+# Individual Reflection - Webscrape Pipeline
+
+## Which part(s) of the system did you directly contribute to?
+
+I webscraped around 900 real restaurants and 8000 realmeals from KakaoMap, which involved handling their API, parsing place data, and extracting meal information with prices. I then created 100 fake personas with distinct personality types, where each persona gets assigned one or two personalities from a set of 20 types ranging from "Gen Z Bro" to "Fine Lady" to "Kawaii UwU". Most personas get a mix of two personalities with an 80% chance, which makes the reviews more varied and realistic. I generated around 900 fake reviews using these personas, where each review is created using OpenAI's GPT-4o-mini to generate realistic text and meals tags that matches the assigned personality and star rating. I also integrated the Google Images API to fetch realistic images of the meals for each review, though this approach turned out to be somewhat naive as meal names can be ambiguous without context.
+
+## What were some of the difficulties you faced?
+
+Where do I start? The Railway API endpoints kept returning cryptic 422 errors because some endpoints expected JSON while others wanted form data, and the `/auth/register` endpoint only accepts `email` and `password`, requiring a separate call to update names. When fetching images from Kakao Maps and Google Images, servers returned HTML redirect pages instead of images, so I had to use curl-like User-Agent strings and magic byte detection to bypass their content negotiation. One challenge I didn't anticipate was that ambiguous meal names like "5 people" would return completely wrong images when passed directly to the Google Images API; an issue I am still working on. Implementing custom rate limiters for every API was necessary to avoid getting blocked, and coordinating multiple rate limiters in async code was tricky. Getting OpenAI to blend two personalities 50/50 and enforce the 50-120 word limit took considerable prompt engineering. PIL couldn't handle WebP images by default, so I had to add explicit `Accept` headers and convert them properly. Setting up progress tracking so scripts could resume after crashes without duplicates was tedious but necessary.
+
+## List one useful skill you learned while working on the high-fi prototype.
+
+I learned async programming with Python's `asyncio` and `httpx`. Before this project, I'd only done basic synchronous API calls. Learning to properly use `async/await`, `asyncio.gather()`, and async HTTP clients made the scripts significantly faster by handling multiple API calls concurrently instead of waiting for each one sequentially. I also learned about rate limiting in async contexts, which requires locks to prevent race conditions when multiple coroutines are trying to check and update timing information simultaneously. This skill is super useful for any backend work where I'm making lots of API calls.
+
